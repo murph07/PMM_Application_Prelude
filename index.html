@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parichit Sharma · Application for Prelude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark:#050505;
+  --surface-dark:rgba(255,255,255,0.04);
+  --highlight-dark:rgba(255,255,255,0.06);
+  --border-dark:rgba(255,255,255,0.10);
+  --border-strong-dark:rgba(255,255,255,0.18);
+  --text-dark:#f5f5f5;
+  --text-dark-subtle:rgba(255,255,255,0.62);
+  --text-dark-faint:rgba(255,255,255,0.38);
+  --dot-dark:rgba(250,250,250,0.07);
+  --bg-light:#f5f7fb;
+  --surface-light:rgba(245,249,255,0.55);
+  --highlight-light:#ffffff;
+  --border-light:rgba(0,76,153,0.12);
+  --border-strong-light:rgba(0,76,153,0.22);
+  --text-light:#0a1a2e;
+  --text-light-subtle:#3d5878;
+  --text-light-faint:#6b82a1;
+  --dot-light:rgba(0,76,153,0.12);
+  --blue-50:#e2efff;
+  --blue-100:#bddcff;
+  --blue-200:#8bc2ff;
+  --blue-300:#60a5fa;
+  --blue-400:#2c7de0;
+  --blue:#0071e3;
+  --blue-hover:#0077ed;
+  --blue-600:#0056b3;
+  --blue-700:#004a99;
+  --blue-800:#002b66;
+  --shadow-premium:0 12px 40px -16px rgba(0,86,179,0.35),0 2px 8px -4px rgba(0,31,74,0.2);
+  --s-1:8px;--s-2:16px;--s-3:24px;--s-4:32px;
+  --s-5:40px;--s-6:48px;--s-7:56px;--s-8:64px;
+  --s-9:72px;--s-10:80px;--s-11:96px;--s-12:112px;
+  --radius-sm:16px;--radius-md:24px;--radius-pill:980px;
+  --max-w:1100px;
+}
+html[data-theme="light"] {
+  --bg-dark:var(--bg-light);
+  --surface-dark:var(--surface-light);
+  --highlight-dark:var(--highlight-light);
+  --border-dark:var(--border-light);
+  --border-strong-dark:var(--border-strong-light);
+  --text-dark:var(--text-light);
+  --text-dark-subtle:var(--text-light-subtle);
+  --text-dark-faint:var(--text-light-faint);
+  --dot-dark:var(--dot-light);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  font-feature-settings:"cv02","cv03","cv04","cv11","ss01";
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  background:var(--bg-dark);
+  color:var(--text-dark);
+  line-height:1.55;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-20;
+  background-color:var(--bg-dark);
+  background-image:
+    radial-gradient(ellipse 70% 90% at 15% -10%,rgba(0,113,227,0.16),transparent 62%),
+    radial-gradient(ellipse 50% 70% at 90% -20%,rgba(44,125,224,0.10),transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 110%,rgba(0,86,179,0.12),transparent 70%);
+  pointer-events:none;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-10;opacity:0.55;
+  background-image:
+    radial-gradient(circle at 25% 25%,var(--dot-dark) 0.65px,transparent 1px),
+    radial-gradient(circle at 75% 75%,var(--dot-dark) 0.65px,transparent 1px);
+  background-size:14px 14px;
+  pointer-events:none;
+}
+.grain{
+  position:fixed;inset:0;z-index:-5;
+  pointer-events:none;opacity:0.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+html[data-theme="light"] .grain{opacity:0.05;mix-blend-mode:multiply;}
+.scroll-progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--blue-200),var(--blue),var(--blue-700));
+  z-index:10000;transition:width 0.08s linear;
+  box-shadow:0 0 10px rgba(0,113,227,0.5);
+}
+/* NAV */
+.nav-pill{
+  position:fixed;top:var(--s-3);left:50%;transform:translateX(-50%);
+  z-index:9999;
+  display:flex;align-items:center;gap:var(--s-4);
+  padding:0 var(--s-4);height:44px;
+  background:rgba(5,5,5,0.72);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border:1px solid var(--border-dark);border-radius:var(--radius-pill);
+  font-size:13px;white-space:nowrap;
+}
+html[data-theme="light"] .nav-pill{background:rgba(245,247,251,0.72);}
+.nav-brand{font-weight:600;color:var(--text-dark);opacity:0.9;font-size:13px;}
+.nav-divider{width:1px;height:16px;background:var(--border-dark);flex-shrink:0;}
+.nav-links{display:flex;align-items:center;gap:var(--s-3);list-style:none;}
+.nav-links a{color:var(--text-dark);text-decoration:none;opacity:0.55;transition:opacity 0.2s;font-size:13px;font-weight:400;}
+.nav-links a:hover,.nav-links a.is-active{opacity:1;}
+/* ACCENT */
+.accent{
+  background:linear-gradient(135deg,var(--blue-200) 0%,var(--blue) 60%,var(--blue-700) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-theme="light"] .accent{
+  background:linear-gradient(135deg,var(--blue-700) 0%,var(--blue) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+/* LAYOUT */
+section{padding:var(--s-12) var(--s-4);}
+.container{max-width:var(--max-w);margin:0 auto;padding:0 var(--s-4);}
+.section-header{text-align:center;margin-bottom:var(--s-8);}
+.section-heading{
+  font-size:clamp(1.875rem,3.6vw,2.75rem);
+  font-weight:600;letter-spacing:-0.015em;line-height:1.1;
+  color:var(--text-dark);text-align:center;
+}
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;text-align:center;
+  padding:120px var(--s-4) var(--s-12);
+}
+.hero-inner{max-width:860px;width:100%;}
+.hero-eyebrow{
+  display:inline-block;
+  font-size:11px;font-weight:500;letter-spacing:0.35em;
+  text-transform:uppercase;color:var(--blue-200);
+  border:1px solid rgba(139,194,255,0.25);
+  border-radius:var(--radius-pill);padding:6px 18px;
+  margin-bottom:var(--s-4);
+}
+.hero-title{
+  font-size:clamp(2.5rem,5.6vw,4rem);
+  font-weight:600;letter-spacing:-0.025em;line-height:1.02;
+  color:var(--text-dark);margin-bottom:var(--s-5);
+  max-width:18ch;margin-left:auto;margin-right:auto;
+}
+.hero-cta{
+  display:flex;align-items:center;justify-content:center;
+  gap:var(--s-2);margin-bottom:var(--s-10);flex-wrap:wrap;
+}
+/* BUTTONS */
+.btn-primary{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--blue);color:#fff;
+  padding:10px 22px;border-radius:var(--radius-pill);
+  font-size:15px;font-weight:500;text-decoration:none;
+  border:none;cursor:pointer;transition:background 0.2s;
+}
+.btn-primary:hover{background:var(--blue-hover);}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface-dark);color:var(--text-dark);
+  padding:10px 22px;border-radius:var(--radius-pill);
+  font-size:15px;font-weight:400;text-decoration:none;
+  border:1px solid var(--border-dark);cursor:pointer;
+  transition:border-color 0.2s,background 0.2s;
+}
+.btn-outline:hover{border-color:var(--border-strong-dark);background:var(--highlight-dark);}
+/* CAPABILITY CARDS */
+.cap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);}
+.cap-card{
+  background:var(--surface-dark);border:1px solid var(--border-dark);
+  border-radius:var(--radius-md);padding:var(--s-4);text-align:left;
+  position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;
+}
+.cap-card:hover{border-color:rgba(0,113,227,0.30);box-shadow:var(--shadow-premium);}
+.cap-card::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,50%),rgba(0,113,227,0.14) 0%,transparent 60%);
+  pointer-events:none;opacity:0;transition:opacity 0.3s;
+}
+.cap-card:hover::before{opacity:1;}
+.cap-index{font-size:11px;font-weight:500;letter-spacing:0.35em;text-transform:uppercase;color:var(--blue-200);margin-bottom:var(--s-2);display:block;}
+.cap-label{font-size:15px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dark);margin-bottom:var(--s-2);display:block;}
+.cap-body{font-size:14px;color:var(--text-dark-subtle);line-height:1.58;}
+/* ORNAMENT */
+.ornament{display:flex;align-items:center;justify-content:center;gap:var(--s-4);padding:0 var(--s-4);opacity:0.5;}
+.ornament::before,.ornament::after{content:"";flex:1;height:1px;max-width:60px;background:var(--border-dark);}
+.ornament__dot{width:4px;height:4px;border-radius:50%;background:var(--blue-300);flex-shrink:0;}
+/* FINDING CARDS */
+.research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);}
+.finding-card{
+  background:var(--surface-dark);border:1px solid var(--border-dark);
+  border-radius:var(--radius-md);padding:var(--s-5) var(--s-4);
+  min-height:240px;position:relative;overflow:hidden;
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.finding-card:hover{border-color:rgba(0,113,227,0.30);box-shadow:var(--shadow-premium);}
+.finding-card::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,50%),rgba(0,113,227,0.14) 0%,transparent 60%);
+  pointer-events:none;opacity:0;transition:opacity 0.3s;
+}
+.finding-card:hover::before{opacity:1;}
+.finding-index{font-size:11px;font-weight:500;letter-spacing:0.35em;text-transform:uppercase;color:var(--blue-200);display:block;margin-bottom:var(--s-3);}
+.finding-title{font-size:17px;font-weight:600;color:var(--text-dark);margin-bottom:var(--s-2);letter-spacing:-0.005em;line-height:1.3;}
+.finding-body{font-size:14px;color:var(--text-dark-subtle);line-height:1.58;}
+/* CASE STUDIES */
+.case-item{
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--s-8);
+  padding:var(--s-8) 0;border-bottom:1px solid var(--border-dark);
+}
+.case-item:last-child{border-bottom:none;}
+.case-title{font-size:clamp(1.25rem,1.8vw,1.5rem);font-weight:600;letter-spacing:-0.01em;color:var(--text-dark);margin-bottom:var(--s-2);}
+.case-body{font-size:14px;color:var(--text-dark-subtle);line-height:1.58;margin-bottom:var(--s-2);}
+.case-meta{font-size:12px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-dark-faint);}
+.case-metrics{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);align-items:start;}
+.metric__value{
+  font-size:clamp(2.25rem,3.8vw,3rem);font-weight:600;letter-spacing:-0.02em;
+  background:linear-gradient(135deg,var(--blue-200) 0%,var(--blue) 60%,var(--blue-700) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  line-height:1;margin-bottom:4px;
+}
+html[data-theme="light"] .metric__value{
+  background:linear-gradient(135deg,var(--blue-700) 0%,var(--blue) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.metric__label{font-size:13px;font-weight:500;color:var(--text-dark);margin-bottom:2px;}
+.metric__sub{font-size:12px;color:var(--text-dark-faint);}
+/* LANDSCAPE */
+.landscape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);margin-bottom:var(--s-5);}
+.comp-card{background:var(--surface-dark);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:var(--s-4);position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;}
+.comp-card:hover{border-color:rgba(0,113,227,0.30);box-shadow:var(--shadow-premium);}
+.comp-card::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,50%),rgba(0,113,227,0.14) 0%,transparent 60%);
+  pointer-events:none;opacity:0;transition:opacity 0.3s;
+}
+.comp-card:hover::before{opacity:1;}
+.comp-tag{display:inline-block;font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--blue-200);background:rgba(139,194,255,0.08);border:1px solid rgba(139,194,255,0.15);border-radius:var(--radius-pill);padding:2px 10px;margin-bottom:var(--s-2);}
+.comp-name{font-size:16px;font-weight:600;color:var(--text-dark);margin-bottom:var(--s-2);display:block;}
+.comp-body{font-size:13px;color:var(--text-dark-subtle);line-height:1.6;}
+.gap-statement{
+  background:rgba(0,113,227,0.06);border:1px solid rgba(0,113,227,0.18);
+  border-radius:var(--radius-md);padding:var(--s-4) var(--s-5);
+  font-size:15px;color:var(--text-dark-subtle);line-height:1.65;text-align:center;
+}
+.gap-statement strong{color:var(--text-dark);font-weight:600;}
+/* LEARNING */
+.learning-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);}
+.learning-card{background:var(--surface-dark);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:var(--s-5) var(--s-4);position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;}
+.learning-card:hover{border-color:rgba(0,113,227,0.30);box-shadow:var(--shadow-premium);}
+.learning-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,50%),rgba(0,113,227,0.14) 0%,transparent 60%);pointer-events:none;opacity:0;transition:opacity 0.3s;}
+.learning-card:hover::before{opacity:1;}
+.learning-index{font-size:11px;font-weight:500;letter-spacing:0.35em;text-transform:uppercase;color:var(--blue-200);display:block;margin-bottom:var(--s-2);}
+.learning-title{font-size:15px;font-weight:600;color:var(--text-dark);margin-bottom:var(--s-2);line-height:1.3;}
+.learning-body{font-size:14px;color:var(--text-dark-subtle);line-height:1.58;}
+/* TIMELINE */
+.timeline{max-width:800px;margin:0 auto;}
+.timeline-item{display:grid;grid-template-columns:180px 1fr;gap:var(--s-4);padding:var(--s-4) 0;border-top:1px solid var(--border-dark);}
+.timeline-date{font-size:11px;font-weight:500;letter-spacing:0.35em;text-transform:uppercase;color:var(--blue-200);padding-top:2px;}
+.timeline-role{font-size:17px;font-weight:600;letter-spacing:-0.005em;color:var(--text-dark);margin-bottom:4px;}
+.timeline-company{font-size:14px;color:var(--text-dark-subtle);margin-bottom:6px;}
+.timeline-body{font-size:13px;color:var(--text-dark-faint);}
+/* CONTACT */
+#contact{text-align:center;padding:var(--s-12) var(--s-4);}
+.contact-inner{max-width:680px;margin:0 auto;}
+.contact-headline{font-size:clamp(1.875rem,3.6vw,2.75rem);font-weight:600;letter-spacing:-0.015em;color:var(--text-dark);margin-bottom:var(--s-6);line-height:1.2;}
+.metric__award{font-size:clamp(1rem,1.4vw,1.2rem)!important;letter-spacing:-0.01em!important;line-height:1.25!important;}
+.rotate-wrapper{display:block;position:relative;height:1.2em;overflow:hidden;margin-top:0.1em;}
+.rotate-word{position:absolute;left:0;right:0;text-align:center;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94),opacity 0.5s;transform:translateY(100%);opacity:0;}
+.rotate-word.is-active{transform:translateY(0);opacity:1;}
+.rotate-word.is-past{transform:translateY(-100%);opacity:0;}
+.bio-text{font-size:15px;color:var(--text-dark-subtle);line-height:1.72;margin-bottom:var(--s-4);text-align:left;}
+.personal-note{background:var(--surface-dark);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:var(--s-5);margin-bottom:var(--s-6);text-align:left;position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;}
+.personal-note:hover{border-color:rgba(0,113,227,0.30);box-shadow:var(--shadow-premium);}
+.personal-note::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--spot-x,50%) var(--spot-y,50%),rgba(0,113,227,0.14) 0%,transparent 60%);pointer-events:none;opacity:0;transition:opacity 0.3s;}
+.personal-note:hover::before{opacity:1;}
+.personal-note p{font-size:15px;color:var(--text-dark-subtle);line-height:1.72;}
+.personal-note p+p{margin-top:var(--s-3);}
+.contact-cta{display:flex;align-items:center;justify-content:center;gap:var(--s-2);flex-wrap:wrap;}
+/* FOOTER */
+footer{padding:var(--s-6) var(--s-4);text-align:center;border-top:1px solid var(--border-dark);}
+.footer-row{display:flex;align-items:center;justify-content:center;gap:var(--s-3);flex-wrap:wrap;font-size:13px;color:var(--text-dark-subtle);margin-bottom:var(--s-2);}
+.footer-dot{width:3px;height:3px;border-radius:50%;background:var(--text-dark-faint);flex-shrink:0;}
+.auth-dot{width:5px;height:5px;border-radius:50%;background:var(--blue-300);box-shadow:0 0 0 3px rgba(0,113,227,0.12);flex-shrink:0;display:inline-block;margin-right:5px;vertical-align:middle;}
+.footer-year{font-size:10px;font-weight:400;letter-spacing:0.35em;text-transform:uppercase;color:var(--text-dark-faint);}
+footer a{color:var(--text-dark-subtle);text-decoration:none;}
+footer a:hover{color:var(--text-dark);}
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.9s cubic-bezier(0.25,0.46,0.45,0.94),transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);}
+.reveal.is-visible{opacity:1;transform:translateY(0);}
+.reveal-d1{transition-delay:0.1s;}
+.reveal-d2{transition-delay:0.2s;}
+.reveal-d3{transition-delay:0.3s;}
+/* RESPONSIVE */
+@media(max-width:734px){
+  .hero-title{font-size:2.25rem;}
+  .section-heading{font-size:1.75rem;}
+  section{padding:var(--s-10) var(--s-3);}
+  .cap-grid,.research-grid,.landscape-grid,.learning-grid{grid-template-columns:1fr;}
+  .case-item{grid-template-columns:1fr;gap:var(--s-4);}
+  .timeline-item{grid-template-columns:1fr;gap:var(--s-1);}
+  .nav-pill{display:none;}
+}
+@media(min-width:735px) and (max-width:1068px){
+  .hero-title{font-size:3rem;}
+  .section-heading{font-size:2.25rem;}
+  .landscape-grid{grid-template-columns:1fr 1fr;}
+  .learning-grid{grid-template-columns:1fr 1fr;}
+}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none;}
+  .rotate-word{transition:none;}
+  .scroll-progress{display:none;}
+  *{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<nav class="nav-pill">
+  <span class="nav-brand">Parichit Sharma</span>
+  <div class="nav-divider"></div>
+  <ul class="nav-links">
+    <li><a href="#fit">Fit</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#landscape">Landscape</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow reveal">Job Application &middot; Freelance Product Marketer &middot; Prelude &middot; Paris</div>
+    <h1 class="hero-title reveal reveal-d1">
+      The PMM Prelude's <span class="accent">platform</span> needs.
+    </h1>
+    <div class="hero-cta reveal reveal-d2">
+      <button class="btn-primary" id="emailBtn">Email Parichit</button>
+      <button class="btn-outline" id="themeToggle"><span id="themeLabel">Light mode</span></button>
+    </div>
+    <div class="cap-grid reveal reveal-d3">
+      <div class="cap-card">
+        <span class="cap-index">01</span>
+        <span class="cap-label">Launch Systems</span>
+        <p class="cap-body">Built N8N and Zapier pipelines at Emergence that cut content launch time from 5+ days to under 3, replacing manual checklists entirely.</p>
+      </div>
+      <div class="cap-card">
+        <span class="cap-index">02</span>
+        <span class="cap-label">Platform Narrative</span>
+        <p class="cap-body">Positioned 4 B2B SaaS products for technical buyers. Qualified monthly engagement grew from 80 to 240 interactions in 3 months.</p>
+      </div>
+      <div class="cap-card">
+        <span class="cap-index">03</span>
+        <span class="cap-label">In-Product Copy</span>
+        <p class="cap-body">Owned onboarding copy and activation nudges at Upfluence. Activation lifted 11.2%, churn dropped 6% across 73 enterprise clients.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- WHY I FIT -->
+<section id="fit">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2 class="section-heading">Three reasons I fit.</h2>
+    </div>
+    <div class="research-grid">
+      <div class="finding-card reveal reveal-d1">
+        <span class="finding-index">Reason 01</span>
+        <p class="finding-title">I've positioned API products for technical buyers.</p>
+        <p class="finding-body">At Emergence Software, I built positioning, ICP frameworks, and competitive one-pagers for 4 B2B SaaS products aimed at developers and infra teams. I can read a README and turn it into a landing page headline that converts.</p>
+      </div>
+      <div class="finding-card reveal reveal-d2">
+        <span class="finding-index">Reason 02</span>
+        <p class="finding-title">I automate launch workflows before I'm asked.</p>
+        <p class="finding-body">At Emergence, I replaced manual launch checklists with N8N and Zapier pipelines tracking 8 acquisition metrics. Reporting time dropped 46%. Launch time dropped from 5+ days to under 3. That's the system Prelude needs — it's already built once.</p>
+      </div>
+      <div class="finding-card reveal reveal-d3">
+        <span class="finding-index">Reason 03</span>
+        <p class="finding-title">I've assembled multi-product platform stories before.</p>
+        <p class="finding-body">Prelude's 2026 bet is a single coherent narrative from Verify through anti-fraud and what comes next. I've done this: individual product stories built to ladder up to one platform angle, not a collection of disconnected pitches.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2 class="section-heading">Three things worth <span class="accent">noting</span>.</h2>
+    </div>
+    <div class="research-grid">
+      <div class="finding-card reveal reveal-d1">
+        <span class="finding-index">Finding 01</span>
+        <p class="finding-title">The platform bet has no story yet.</p>
+        <p class="finding-body">Prelude's site still reads as a single-API product. The 2026 multi-product vision — Verify, Lookup, Watch, what's next — isn't assembled into one coherent platform narrative anywhere visible. That gap is the job.</p>
+      </div>
+      <div class="finding-card reveal reveal-d2">
+        <span class="finding-index">Finding 02</span>
+        <p class="finding-title">The competitive map is incomplete.</p>
+        <p class="finding-body">There's a strong Twilio alternative page. But Sinch (600+ direct carrier connections, 3,000+ enterprise clients) and Bird (formerly MessageBird, now pivoting to CRM) have no equivalent content. The comparison stops at the most obvious competitor.</p>
+      </div>
+      <div class="finding-card reveal reveal-d3">
+        <span class="finding-index">Finding 03</span>
+        <p class="finding-title">Developer trust needs a content layer.</p>
+        <p class="finding-body">BeReal, Locket, Voodoo are strong logos — but consumer apps. The JD calls out technical B2B buyers and devrel content. There's no visible tutorial cadence, no integration demos. The content engine that earns developer trust hasn't been built yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- LANDSCAPE -->
+<section id="landscape">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2 class="section-heading">Who you're up against.</h2>
+    </div>
+    <div class="landscape-grid reveal reveal-d1">
+      <div class="comp-card">
+        <span class="comp-tag">Incumbent</span>
+        <span class="comp-name">Twilio Verify</span>
+        <p class="comp-body">The market default. SMS routes from $0.0083/msg with markup fees and tiered add-ons. Anti-fraud is basic, support is ticket-based, EU hosting requires extra configuration. Prelude wins on price transparency, fraud depth, and developer speed — but needs the marketing surface to prove it at scale.</p>
+      </div>
+      <div class="comp-card">
+        <span class="comp-tag">Enterprise Scale</span>
+        <span class="comp-name">Sinch</span>
+        <p class="comp-body">600+ direct carrier connections, 3,000+ enterprise clients. Verification is one product among many. Pricing requires sales engagement — there's no self-serve developer path from docs to production. Strong infrastructure, weak focus. Prelude's anti-fraud depth and at-cost pricing is the edge here.</p>
+      </div>
+      <div class="comp-card">
+        <span class="comp-tag">Pivoting Away</span>
+        <span class="comp-name">Bird (formerly MessageBird)</span>
+        <p class="comp-body">Rebranded to omnichannel CPaaS in 2023. Verification is now a checkbox, not the core product. Focus has shifted to CRM and marketing automation. Their OTP story is weakening — a gap Prelude can take if it builds the narrative fast enough.</p>
+      </div>
+    </div>
+    <div class="gap-statement reveal">
+      <strong>The sharpest edge Prelude has:</strong> 4-layer anti-fraud vs. basic controls at Twilio and Sinch. At-cost SMS pricing vs. marked-up tiers. EU-hosted infrastructure vs. US-only compliance. None of that is legible yet in the marketing. Building that story is the 2026 job.
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- WORK / PROOF -->
+<section id="work">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2 class="section-heading">Four projects. Real numbers.</h2>
+    </div>
+    <div>
+      <div class="case-item reveal">
+        <div class="case-left">
+          <h3 class="case-title">Platform narrative for 4 B2B SaaS products</h3>
+          <p class="case-body">Built positioning, ICP frameworks, launch templates, and a Zapier/N8N automation pipeline for Emergence Software, targeting technical buyers across 4 products from day one.</p>
+          <p class="case-meta">Emergence Software &middot; 2025</p>
+        </div>
+        <div class="case-metrics">
+          <div class="metric">
+            <p class="metric__value" data-value="3" data-suffix="x">3x</p>
+            <p class="metric__label">Qualified engagement</p>
+            <p class="metric__sub">80 to 240 interactions / month</p>
+          </div>
+          <div class="metric">
+            <p class="metric__value" data-value="46" data-suffix="%">46%</p>
+            <p class="metric__label">Reporting time cut</p>
+            <p class="metric__sub">Via N8N / Zapier pipeline</p>
+          </div>
+        </div>
+      </div>
+      <div class="case-item reveal">
+        <div class="case-left">
+          <h3 class="case-title">In-product conversion at Upfluence</h3>
+          <p class="case-body">Owned onboarding copy, HubSpot activation nudges, and competitive benchmarking for 73 enterprise clients in France and APAC. Led 23 feature launches end-to-end: positioning, changelog, blog post, and in-product copy for each release.</p>
+          <p class="case-meta">Upfluence &middot; 2024</p>
+        </div>
+        <div class="case-metrics">
+          <div class="metric">
+            <p class="metric__value" data-value="11.2" data-suffix="%">11.2%</p>
+            <p class="metric__label">Activation lift</p>
+            <p class="metric__sub">Post onboarding copy overhaul</p>
+          </div>
+          <div class="metric">
+            <p class="metric__value" data-value="160" data-prefix="€" data-suffix="K">€160K</p>
+            <p class="metric__label">Revenue contribution</p>
+            <p class="metric__sub">+12% quarterly growth, 73 enterprise clients</p>
+          </div>
+        </div>
+      </div>
+      <div class="case-item reveal">
+        <div class="case-left">
+          <h3 class="case-title">Landing pages and lifecycle emails across 6 EMEA markets</h3>
+          <p class="case-body">Wrote and shipped landing page copy, UX messaging, and persona-based activation flows for 30+ enterprise partners at Global Blue, on Magnolia CMS. Ran A/B tests on in-product messaging and lifecycle emails to drive early-stage engagement.</p>
+          <p class="case-meta">Global Blue &middot; 2025</p>
+        </div>
+        <div class="case-metrics">
+          <div class="metric">
+            <p class="metric__value" data-value="19" data-suffix="%">19%</p>
+            <p class="metric__label">Engagement lift</p>
+            <p class="metric__sub">Priority accounts, post A/B tests</p>
+          </div>
+          <div class="metric">
+            <p class="metric__value" data-value="250" data-prefix="€" data-suffix="K">€250K</p>
+            <p class="metric__label">Revenue generated</p>
+            <p class="metric__sub">3,200 partner interactions, +24.6% ROI</p>
+          </div>
+        </div>
+      </div>
+      <div class="case-item reveal">
+        <div class="case-left">
+          <h3 class="case-title">Technical narrative for a non-obvious B2B product</h3>
+          <p class="case-body">At ARTH, turned regulatory and technical complexity around cow-dung waste processing into a plain-language B2B narrative. Reached 200 sq. km of coverage in 11 months with no marketing team and won a global innovation award.</p>
+          <p class="case-meta">ARTH &middot; 2019 &ndash; 2023</p>
+        </div>
+        <div class="case-metrics">
+          <div class="metric">
+            <p class="metric__value" data-value="200" data-suffix=" km²">200 km²</p>
+            <p class="metric__label">Coverage reached</p>
+            <p class="metric__sub">11 months, content-led growth</p>
+          </div>
+          <div class="metric">
+            <p class="metric__value metric__award">LBS Real Innovation Award</p>
+            <p class="metric__label">London Business School</p>
+            <p class="metric__sub">Global category winner</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- 30 DAYS -->
+<section id="learn">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2 class="section-heading">What I'd want to learn first.</h2>
+    </div>
+    <div class="learning-grid">
+      <div class="learning-card reveal reveal-d1">
+        <span class="learning-index">Priority 01</span>
+        <p class="learning-title">Where does the platform story break today?</p>
+        <p class="learning-body">I'd map each product page against the sales pitch to find where Verify, Lookup, and Watch stop feeling like a platform and start feeling like three separate tools. That gap tells me where to write first.</p>
+      </div>
+      <div class="learning-card reveal reveal-d2">
+        <span class="learning-index">Priority 02</span>
+        <p class="learning-title">What do developers ask before they convert?</p>
+        <p class="learning-body">Pre-sales friction is usually a content problem in disguise. I'd sit on Slack conversations and support tickets for week one to find the recurring questions that no landing page or doc is currently answering.</p>
+      </div>
+      <div class="learning-card reveal reveal-d3">
+        <span class="learning-index">Priority 03</span>
+        <p class="learning-title">What's shipped that hasn't been externalized?</p>
+        <p class="learning-body">Every unannounced feature is a missed trust signal with technical buyers. I'd audit the changelog against the blog and social to find releases that never made it to market — those are quick wins with low effort.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="section-header reveal">
+      <h2 class="section-heading">Experience</h2>
+    </div>
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-date">2025 &ndash; Present</div>
+        <div>
+          <p class="timeline-role">Product Marketing Consultant</p>
+          <p class="timeline-company">Emergence Software &middot; Paris</p>
+          <p class="timeline-body">Platform narrative, ICP frameworks, N8N/Zapier automation, launch templates, competitive one-pagers</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">02/2025 &ndash; 05/2025</div>
+        <div>
+          <p class="timeline-role">Associate Digital Marketing Manager</p>
+          <p class="timeline-company">Global Blue &middot; Paris</p>
+          <p class="timeline-body">Landing pages, lifecycle emails, A/B tests across 6 EMEA markets, 3,200 partner interactions, €250K revenue</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">03/2024 &ndash; 10/2024</div>
+        <div>
+          <p class="timeline-role">Associate Product Marketing Manager</p>
+          <p class="timeline-company">Upfluence &middot; Lyon</p>
+          <p class="timeline-body">23 feature launches, onboarding copy, changelog, blog posts, competitive benchmarking, help centre</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-date">2019 &ndash; 2023</div>
+        <div>
+          <p class="timeline-role">Business Development &amp; Growth Manager</p>
+          <p class="timeline-company">ARTH &middot; New Delhi</p>
+          <p class="timeline-body">B2B envirotech growth, technical-to-plain-language narrative, London Business School Real Innovation Award</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament" aria-hidden="true"><span class="ornament__dot"></span></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <h2 class="contact-headline reveal">
+      Let's build the&nbsp;<span class="rotate-wrapper">
+        <span class="rotate-word accent is-active">narrative.</span>
+        <span class="rotate-word accent">automation.</span>
+        <span class="rotate-word accent">platform.</span>
+        <span class="rotate-word accent">story.</span>
+      </span>
+    </h2>
+
+    <div class="bio-text reveal">
+      <p>I've spent the last two years building the marketing infrastructure that fast-moving B2B SaaS teams don't have time to build themselves — positioning frameworks, launch automation, in-product copy that actually converts. I hold an MSc in Marketing from Grenoble Ecole de Management (2024). I'm based in Paris, fully authorised to work in France, and I work in English and French.</p>
+    </div>
+
+    <div class="personal-note reveal">
+      <p>The Zenly origin story behind Prelude matters more than it might seem. The founding team lived with broken SMS infrastructure before building the fix — that's not just a founding myth, it's the product intuition behind the anti-fraud layer and the "no markup" pricing stance. I'd be curious to understand how much of that story is making it into the go-to-market motion, and how much is still sitting in founder posts.</p>
+      <p>The 2026 platform moment is a real one. I'd like to be in the room where the story gets made.</p>
+    </div>
+
+    <div class="contact-cta reveal">
+      <button class="btn-primary" id="emailBtn2">Email Parichit</button>
+      <a href="https://linkedin.com/in/parichit" target="_blank" rel="noopener" class="btn-outline">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-row">
+    <span>Parichit Sharma</span>
+    <span class="footer-dot"></span>
+    <a href="tel:+33752983575">+33 7 52 98 35 75</a>
+    <span class="footer-dot"></span>
+    <span><span class="auth-dot"></span>Authorised to work in France</span>
+  </div>
+
+</footer>
+
+<script>
+// Scroll progress
+const prog = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+  prog.style.width = (Math.min(pct,1) * 100) + '%';
+}, { passive: true });
+
+// Reveal
+const revObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-visible'); revObs.unobserve(e.target); }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+// Hero: immediate
+document.querySelectorAll('.hero .reveal').forEach((el, i) => {
+  setTimeout(() => el.classList.add('is-visible'), 80 + i * 100);
+});
+
+// Count-up
+const cuObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = parseFloat(el.dataset.value);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const isFloat = String(target).includes('.');
+    const duration = 1600;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = target * eased;
+      if (isFloat) {
+        el.textContent = prefix + val.toFixed(1) + suffix;
+      } else {
+        el.textContent = prefix + Math.round(val).toLocaleString() + suffix;
+      }
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    cuObs.unobserve(el);
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-value]').forEach(el => cuObs.observe(el));
+
+// Spotlight
+document.querySelectorAll('.cap-card, .finding-card, .comp-card, .learning-card, .personal-note').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--spot-x', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--spot-y', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+// Nav active
+const navLinks = document.querySelectorAll('.nav-links a');
+const navObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('is-active'));
+      const a = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('is-active');
+    }
+  });
+}, { threshold: 0.35 });
+document.querySelectorAll('section[id]').forEach(s => navObs.observe(s));
+
+// Theme toggle
+const html = document.documentElement;
+const themeBtn = document.getElementById('themeToggle');
+const themeLabel = document.getElementById('themeLabel');
+const updateTheme = () => {
+  themeLabel.textContent = html.getAttribute('data-theme') === 'dark' ? 'Light mode' : 'Dark mode';
+};
+updateTheme();
+themeBtn.addEventListener('click', () => {
+  html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  updateTheme();
+});
+
+// Rotating words
+const words = document.querySelectorAll('.rotate-word');
+let cur = 0;
+setInterval(() => {
+  words[cur].classList.remove('is-active');
+  words[cur].classList.add('is-past');
+  const prev = cur;
+  cur = (cur + 1) % words.length;
+  words[cur].classList.add('is-active');
+  setTimeout(() => words[prev].classList.remove('is-past'), 600);
+}, 2400);
+
+// Mailto runtime assembly — Cloudflare-safe
+const emailAddr = () => ['sparichit6','@','gmail','.','com'].join('');
+['emailBtn','emailBtn2'].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener('click', () => {
+    window.location.href = 'mailto:' + emailAddr() + '?subject=Prelude%20%E2%80%94%20Freelance%20Product%20Marketer';
+  });
+});
+</script>
+</body>
+</html>
